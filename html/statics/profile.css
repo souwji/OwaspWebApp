@@ -1,0 +1,80 @@
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.profile-card img {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.35);
+}
+
+.profile-card__info {
+  display: grid;
+  gap: 6px;
+}
+
+.profile-card__info strong {
+  font-size: 1.25rem;
+}
+
+.profile-bio {
+  margin: 6px 0 0;
+  color: var(--muted, #9ca3af);
+  max-width: 520px;
+  line-height: 1.6;
+}
+
+.tweets-section {
+  margin-top: 32px;
+  display: grid;
+  gap: 16px;
+}
+
+.tweets-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tweets-header h2 {
+  margin: 0;
+}
+
+.tweet-count {
+  font-size: 0.85rem;
+  color: var(--muted, #9ca3af);
+}
+
+.tweet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.tweet-item {
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+}
+
+.tweet-content {
+  margin: 0 0 8px;
+  color: var(--text, #e5e7eb);
+  white-space: pre-wrap;
+}
+
+.tweet-meta {
+  font-size: 0.8rem;
+  color: var(--muted, #9ca3af);
+}
+

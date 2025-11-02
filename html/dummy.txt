@@ -1,0 +1,3 @@
+setTimeout(function(){
+    location.href='<?php echo $goto; ?>';
+}, 3000);
