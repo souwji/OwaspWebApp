@@ -31,7 +31,7 @@ $display_username = $user_info['username'] ?? ($user['username'] ?? 'unknown');
 $display_bio = $user_info['bio'] ?? ($user['bio'] ?? '');
 
 $tweets = [];
-$tweets_stmt = $connection->prepare("SELECT content, created_at FROM tweets WHERE user_id = ? ORDER BY created_at DESC LIMIT 20");
+$tweets_stmt = $connection->prepare("SELECT id, content, created_at FROM tweets WHERE user_id = ? ORDER BY created_at DESC LIMIT 20");
 $tweets_stmt->bind_param("i", $id);
 $tweets_stmt->execute();
 $tweets_result = $tweets_stmt->get_result();
@@ -78,10 +78,15 @@ $tweets_stmt->close();
             <ul class="tweet-list">
                 <?php foreach($tweets as $tweet): ?>
                     <li class="tweet-item">
-                        <p class="tweet-content"><?php echo nl2br(htmlspecialchars($tweet['content'])); ?></p>
-                        <?php if(!empty($tweet['created_human'])): ?>
-                            <span class="tweet-meta"><?php echo htmlspecialchars($tweet['created_human']); ?></span>
-                        <?php endif; ?>
+                        <div class="tweet-item__header">
+                            <div class="tweet-item__content-wrapper">
+                                <p class="tweet-content"><?php echo nl2br(htmlspecialchars($tweet['content'])); ?></p>
+                                <?php if(!empty($tweet['created_human'])): ?>
+                                    <span class="tweet-meta"><?php echo htmlspecialchars($tweet['created_human']); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <a href="delete.php?post_id=<?php echo urlencode($tweet['id']); ?>" target="_blank" rel="noopener" class="tweet-delete">×</a>
+                        </div>
                     </li>
                 <?php endforeach; ?>
             </ul>

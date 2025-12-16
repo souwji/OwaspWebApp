@@ -11,6 +11,19 @@ if(!isset($_SESSION['login'])){
 if (isset($_GET['logout'])) {
     session_unset();
     session_destroy();
+    // Remove session id cookie from browser
+    if (ini_get("session.use_cookies")) {
+        $params = session_get_cookie_params();
+        setcookie(
+            session_name(), 
+            '', 
+            time() - 42000, 
+            $params["path"], 
+            $params["domain"], 
+            isset($params["secure"]) ? $params["secure"] : false, 
+            isset($params["httponly"]) ? $params["httponly"] : false
+        );
+    }
     header('Location: msg.php?msg=Logged out successfully&type=success&goto=login.php');
     exit();
 }

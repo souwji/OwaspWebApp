@@ -1,14 +1,55 @@
 <?php
 session_start();
 require_once 'mysql.php';
+require_once 'config.php';
 
 function get_ip_address() {
+    if (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        return $_SERVER['HTTP_X_FORWARDED_FOR'];
+    }
+    
     return $_SERVER['REMOTE_ADDR'];
+}
+
+function hmac_sha256($key, $data) {
+    return hash_hmac('sha256', $data, $key);
+}
+
+if (isset($_COOKIE['remember_me'])) {
+
+    $remember_me_cookie = $_COOKIE['remember_me'];
+
+    $remember_me_cookie_parts = explode('|', $remember_me_cookie);
+    if(count($remember_me_cookie_parts) !== 2) {
+        setcookie('remember_me', false, time() - 3600, "/");
+        header('Location: msg.php?msg=Invalid remember me cookie&type=error&goto=login.php');
+        exit();
+    }
+
+    $user_id = $remember_me_cookie_parts[0];
+    $hmac = $remember_me_cookie_parts[1];
+
+    if(hmac_sha256($KEY_FOR_REMEMBER_ME, $user_id) !== $hmac) {
+        setcookie('remember_me', false, time() - 3600, "/");
+        header('Location: msg.php?msg=Invalid remember me cookie&type=error&goto=login.php');
+        exit();
+    }
+
+    $stmt = $connection->prepare("SELECT * FROM users WHERE id = ?");
+    $stmt->bind_param("i", $user_id);
+    $stmt->execute();
+    $user = $stmt->get_result()->fetch_assoc();
+    $_SESSION['login'] = true;
+    $_SESSION['user_id'] = $user['id'];
+
+    header('Location: msg.php?msg=Login successful&type=success&goto=panel.php');
+    exit();
 }
 
 if (isset($_POST['submit'])){
     $username = $_POST['username'];
     $password = $_POST['password'];
+    $remember_me = isset($_POST['remember_me']) && $_POST['remember_me'] === '1';
 
     // Check if any required fields are empty
     if(empty($username) || empty($password)) {
@@ -35,6 +76,14 @@ if (isset($_POST['submit'])){
         if(password_verify($password, $user['password'])) {
             $_SESSION['login'] = true;
             $_SESSION['user_id'] = $user['id'];
+
+            $remember_me_cookie = $user['id'] . '|' . hmac_sha256($KEY_FOR_REMEMBER_ME, $user['id']);
+
+            if($remember_me) {
+                setcookie('remember_me', $remember_me_cookie, time() + (86400 * 30), "/");
+            } else {
+                setcookie('remember_me', false, time() - 3600, "/");
+            }
             
             $login_status = 1;
         } else {
@@ -74,6 +123,25 @@ if (!isset($color)) { $color = '#9ca3af'; }
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login</title>
     <link rel="stylesheet" href="//static.voorivex.ir/styles.css">
+    <style>
+        .remember-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted, #9ca3af);
+        }
+
+        .remember-control input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .remember-control label {
+            cursor: pointer;
+            margin: 0;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -86,6 +154,10 @@ if (!isset($color)) { $color = '#9ca3af'; }
         <div class="field">
             <label for="password">Password</label>
             <input id="password" name="password" type="password" placeholder="********" required minlength="1" maxlength="120" />
+        </div>
+        <div class="field remember-control">
+            <input id="remember_me" name="remember_me" type="checkbox" value="1" />
+            <label for="remember_me">Remember me on this device</label>
         </div>
         <div class="field">
             <button type="submit" name="submit">Login</button>

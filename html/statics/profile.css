@@ -65,6 +65,18 @@
   background: rgba(15, 23, 42, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.05);
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+  position: relative;
+}
+
+.tweet-item__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tweet-item__content-wrapper {
+  flex: 1;
 }
 
 .tweet-content {
@@ -76,5 +88,30 @@
 .tweet-meta {
   font-size: 0.8rem;
   color: var(--muted, #9ca3af);
+}
+
+.tweet-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  text-decoration: none;
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1;
+  transition: background 0.2s ease, color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.tweet-delete:hover {
+  background: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
 }
 
